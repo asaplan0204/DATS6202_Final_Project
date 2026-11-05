@@ -4,7 +4,7 @@ from sklearn.model_selection import train_test_split
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 from sklearn.preprocessing import OneHotEncoder
-
+import joblib
 # loading the data
 #%%
 df = pd.read_csv("vehicles.csv")
@@ -92,8 +92,8 @@ print(df_test.shape[0])
 numeric_features = ["year", "displ", "cylinders"]
 
 categorical_features = [
-    "drive", "trany", "VClass", "fuelType1", "model"
-]
+    "drive", "trany", "VClass", "fuelType1","model"
+] 
 
 #%%
 
@@ -180,4 +180,27 @@ print("X_train:", X_train.shape, "y_train:", y_train.shape)
 print("X_val:", X_val.shape, "y_val:", y_val.shape)
 print("X_test:", X_test.shape, "y_test:", y_test.shape)
 
-# %%
+#%%
+np.savez(
+    "honda_preprocessed.npz",
+    X_train=X_train,
+    X_val=X_val,
+    X_test=X_test,
+    y_train=y_train,
+    y_val=y_val,
+    y_test=y_test
+)
+
+preprocessing_objects = {
+    "encoder": encoder,
+    "x_scaler": x_scaler,
+    "y_scaler": y_scaler
+}
+
+joblib.dump(
+    preprocessing_objects,
+    "honda_preprocessing_objects.pkl"
+)
+
+
+
