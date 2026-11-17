@@ -148,244 +148,157 @@ plt.show()
 
 
 
-
-
-# Shallow neural network 32 perceptrons hidden layer
+# Shallow Neural Network Regressor
+# Number of perceptrons to test
 #%%
-# Set random seeds for reproducibility
-random_seed = 42
+neuron_options = [8, 16, 32, 64, 128]
 
-keras.utils.set_random_seed(random_seed)
+# Store trained models and histories
+nn_models = {}
+nn_histories = []
 
-# Enable deterministic TensorFlow operations
+# Enable deterministic operations
 tf.config.experimental.enable_op_determinism()
 
-# %%
-model_32 = keras.Sequential([
-    # Input layer
-    layers.Input(shape=(X_train.shape[1],)),
+# Loop through different hidden layer sizes
+for n_neurons in neuron_options:
 
-    # One hidden layer
-    layers.Dense(32, activation="relu"),
+    print(f"\n{'='*50}")
+    print(f"Training Neural Network with {n_neurons} Perceptrons")
+    print(f"{'='*50}")
 
-    # Output layer for regression
-    layers.Dense(1, activation="linear")
-])
+    # Set random seed for reproducibility
+    keras.utils.set_random_seed(42)
 
-# Display model architecture
-model_32.summary()
-# %%
-model_32.compile(
-    optimizer=keras.optimizers.Adam(learning_rate=0.001),
-    loss="mse",
-    metrics=["mae"]
-)
-# %%
-early_stop = keras.callbacks.EarlyStopping(
-    monitor="val_loss",
-    patience=10,
-    restore_best_weights=True
-)
+    model = keras.Sequential([
+        layers.Input(shape=(X_train.shape[1],)),
+        layers.Dense(n_neurons, activation="relu"),
+        layers.Dense(1, activation="linear")
+    ])
 
-history_32 = model_32.fit(
-    X_train,
-    y_train,
-    validation_data=(X_val, y_val),
-    epochs=100,
-    batch_size=32,
-    callbacks=[early_stop],
-    verbose=1
-)
-# %%
-plt.figure(figsize=(10, 5))
+    model.summary()
 
-plt.plot(history_32.history["loss"], label="Training Loss")
-plt.plot(history_32.history["val_loss"], label="Validation Loss")
+    model.compile(
+        optimizer=keras.optimizers.Adam(learning_rate=0.001),
+        loss="mse",
+        metrics=["mae"]
+    )
 
-plt.xlabel("Epoch")
-plt.ylabel("Mean Squared Error")
-plt.title("Training vs Validation Loss")
-plt.legend()
-plt.grid(True)
-plt.show()
+    early_stop = keras.callbacks.EarlyStopping(
+        monitor="val_loss",
+        patience=10,
+        restore_best_weights=True
+    )
 
+    history = model.fit(
+        X_train,
+        y_train,
+        validation_data=(X_val, y_val),
+        epochs=100,
+        batch_size=32,
+        callbacks=[early_stop],
+        verbose=1
+    )
 
-#%%
-# Predict training data
-y_train_pred_scaled = model_32.predict(X_train)
+    # Save model and training history
+    nn_models[n_neurons] = model
+    nn_histories.append((n_neurons, history))
 
-# Convert predictions back to MPG
-y_train_pred = y_scaler.inverse_transform(
-    y_train_pred_scaled.reshape(-1, 1)
-).ravel()
+    plt.figure(figsize=(10, 5))
 
-# Convert actual training values back to MPG
-y_train_actual = y_scaler.inverse_transform(
-    y_train.reshape(-1, 1)
-).ravel()
+    plt.plot(
+        history.history["loss"],
+        label="Training Loss"
+    )
 
-# Predict validation data
-y_val_pred_scaled = model_32.predict(X_val)
+    plt.plot(
+        history.history["val_loss"],
+        label="Validation Loss"
+    )
 
-# Convert predictions back to MPG
-y_val_pred = y_scaler.inverse_transform(
-    y_val_pred_scaled.reshape(-1, 1)
-).ravel()
-
-# Convert actual validation values back to MPG
-y_val_actual = y_scaler.inverse_transform(
-    y_val.reshape(-1, 1)
-).ravel()
-
-# Training metrics
-train_mse = mean_squared_error(y_train_actual, y_train_pred)
-train_mae = mean_absolute_error(y_train_actual, y_train_pred)
-train_r2 = r2_score(y_train_actual, y_train_pred)
-
-# Validation metrics
-val_mse = mean_squared_error(y_val_actual, y_val_pred)
-val_mae = mean_absolute_error(y_val_actual, y_val_pred)
-val_r2 = r2_score(y_val_actual, y_val_pred)
-
-model_results.loc[len(model_results)] = [
-    "Neural Network (32 Neurons)",
-    train_mse,
-    val_mse,
-    train_mae,
-    val_mae,
-    train_r2,
-    val_r2
-]
+    plt.xlabel("Epoch")
+    plt.ylabel("Mean Squared Error")
+    plt.title(f"Training vs Validation Loss ({n_neurons} Neurons)")
+    plt.legend()
+    plt.grid(True)
+    plt.show()
 
 
-# Print results
-print("Training MSE:", train_mse)
-print("Training MAE:", train_mae)
-print("Training R²:", train_r2)
+    # Training predictions
+    y_train_pred_scaled = model.predict(
+        X_train, verbose=0
+    )
 
-print("\nValidation MSE:", val_mse)
-print("Validation MAE:", val_mae)
-print("Validation R²:", val_r2)
+    y_train_pred = y_scaler.inverse_transform(
+        y_train_pred_scaled.reshape(-1, 1)
+    ).ravel()
+
+    y_train_actual = y_scaler.inverse_transform(
+        y_train.reshape(-1, 1)
+    ).ravel()
+
+    # Validation predictions
+    y_val_pred_scaled = model.predict(
+        X_val, verbose=0
+    )
+
+    y_val_pred = y_scaler.inverse_transform(
+        y_val_pred_scaled.reshape(-1, 1)
+    ).ravel()
+
+    y_val_actual = y_scaler.inverse_transform(
+        y_val.reshape(-1, 1)
+    ).ravel()
+
+    # Training metrics
+    train_mse = mean_squared_error(
+        y_train_actual, y_train_pred
+    )
+
+    train_mae = mean_absolute_error(
+        y_train_actual, y_train_pred
+    )
+
+    train_r2 = r2_score(
+        y_train_actual, y_train_pred
+    )
+
+    # Validation metrics
+    val_mse = mean_squared_error(
+        y_val_actual, y_val_pred
+    )
+
+    val_mae = mean_absolute_error(
+        y_val_actual, y_val_pred
+    )
+
+    val_r2 = r2_score(
+        y_val_actual, y_val_pred
+    )
 
 
+    model_results.loc[len(model_results)] = [
+        f"Neural Network ({n_neurons} Neurons)",
+        train_mse,
+        val_mse,
+        train_mae,
+        val_mae,
+        train_r2,
+        val_r2
+    ]
 
+    # Print metrics
+    print(f"\nResults for {n_neurons} Neurons")
 
+    print("Training MSE:", train_mse)
+    print("Training MAE:", train_mae)
+    print("Training R²:", train_r2)
 
-# Shallow neural network 64 perceptrons hidden layer
-#%%
-# Set random seeds for reproducibility
-random_seed = 42
+    print("\nValidation MSE:", val_mse)
+    print("Validation MAE:", val_mae)
+    print("Validation R²:", val_r2)
 
-keras.utils.set_random_seed(random_seed)
-
-# Enable deterministic TensorFlow operations
-tf.config.experimental.enable_op_determinism()
-
-# %%
-model_64 = keras.Sequential([
-    # Input layer
-    layers.Input(shape=(X_train.shape[1],)),
-
-    # One hidden layer
-    layers.Dense(64, activation="relu"),
-    
-
-    # Output layer for regression
-    layers.Dense(1, activation="linear")
-])
-
-# Display model architecture
-model_64.summary()
-# %%
-model_64.compile(
-    optimizer=keras.optimizers.Adam(learning_rate=0.001),
-    loss="mse",
-    metrics=["mae"]
-)
-# %%
-early_stop = keras.callbacks.EarlyStopping(
-    monitor="val_loss",
-    patience=10,
-    restore_best_weights=True
-)
-
-history_64 = model_64.fit(
-    X_train,
-    y_train,
-    validation_data=(X_val, y_val),
-    epochs=100,
-    batch_size=32,
-    callbacks=[early_stop],
-    verbose=1
-)
-# %%
-plt.figure(figsize=(10, 5))
-
-plt.plot(history_64.history["loss"], label="Training Loss")
-plt.plot(history_64.history["val_loss"], label="Validation Loss")
-
-plt.xlabel("Epoch")
-plt.ylabel("Mean Squared Error")
-plt.title("Training vs Validation Loss")
-plt.legend()
-plt.grid(True)
-plt.show()
-
-#%%
-# Predict training data
-y_train_pred_scaled = model_64.predict(X_train)
-
-# Convert predictions back to MPG
-y_train_pred = y_scaler.inverse_transform(
-    y_train_pred_scaled.reshape(-1, 1)
-).ravel()
-
-# Convert actual training values back to MPG
-y_train_actual = y_scaler.inverse_transform(
-    y_train.reshape(-1, 1)
-).ravel()
-
-# Predict validation data
-y_val_pred_scaled = model_64.predict(X_val)
-
-# Convert predictions back to MPG
-y_val_pred = y_scaler.inverse_transform(
-    y_val_pred_scaled.reshape(-1, 1)
-).ravel()
-
-# Convert actual validation values back to MPG
-y_val_actual = y_scaler.inverse_transform(
-    y_val.reshape(-1, 1)
-).ravel()
-
-# Training metrics
-train_mse_64 = mean_squared_error(y_train_actual, y_train_pred)
-train_mae_64 = mean_absolute_error(y_train_actual, y_train_pred)
-train_r2_64 = r2_score(y_train_actual, y_train_pred)
-
-# Validation metrics
-val_mse_64 = mean_squared_error(y_val_actual, y_val_pred)
-val_mae_64 = mean_absolute_error(y_val_actual, y_val_pred)
-val_r2_64 = r2_score(y_val_actual, y_val_pred)
-
-model_results.loc[len(model_results)] = [
-    "Neural Network (64 Neurons)",
-    train_mse_64,
-    val_mse_64,
-    train_mae_64,
-    val_mae_64,
-    train_r2_64,
-    val_r2_64
-]
-
-# Print results
-print("Training MSE:", train_mse_64)
-print("Training MAE:", train_mae_64)
-print("Training R²:", train_r2_64)
-
-print("\nValidation MSE:", val_mse_64)
-print("Validation MAE:", val_mae_64)
-print("Validation R²:", val_r2_64)
+model_results
 
 
 
