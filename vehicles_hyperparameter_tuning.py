@@ -52,101 +52,101 @@ model_results = pd.DataFrame(columns=[
 ])
 
 # Linear regression baseline
-#%%
-# Add intercept (constant)
-X_train_sm = sm.add_constant(X_train)
+# #%%
+# # Add intercept (constant)
+# X_train_sm = sm.add_constant(X_train)
 
-# Train OLS regression
-linear_model = sm.OLS(
-    y_train,
-    X_train_sm
-).fit()
+# # Train OLS regression
+# linear_model = sm.OLS(
+#     y_train,
+#     X_train_sm
+# ).fit()
 
-# Display regression summary
-print(linear_model.summary())
+# # Display regression summary
+# print(linear_model.summary())
 
 
-#%%
+# #%%
 
-# Predict training data
-y_train_pred_scaled = linear_model.predict(X_train_sm)
+# # Predict training data
+# y_train_pred_scaled = linear_model.predict(X_train_sm)
 
-# Convert predictions back to MPG
-y_train_pred = y_scaler.inverse_transform(
-    np.asarray(y_train_pred_scaled).reshape(-1, 1)
-).ravel()
+# # Convert predictions back to MPG
+# y_train_pred = y_scaler.inverse_transform(
+#     np.asarray(y_train_pred_scaled).reshape(-1, 1)
+# ).ravel()
 
-# Convert actual training values back to MPG
-y_train_actual = y_scaler.inverse_transform(
-    y_train.reshape(-1, 1)
-).ravel()
+# # Convert actual training values back to MPG
+# y_train_actual = y_scaler.inverse_transform(
+#     y_train.reshape(-1, 1)
+# ).ravel()
 
-# Add intercept to validation data
-X_val_sm = sm.add_constant(X_val)
+# # Add intercept to validation data
+# X_val_sm = sm.add_constant(X_val)
 
-# Predict standardized MPG
-y_val_pred_scaled = linear_model.predict(X_val_sm)
+# # Predict standardized MPG
+# y_val_pred_scaled = linear_model.predict(X_val_sm)
 
-# Convert predictions back to MPG
-y_val_pred = y_scaler.inverse_transform(
-    np.asarray(y_val_pred_scaled).reshape(-1, 1)
-).ravel()
+# # Convert predictions back to MPG
+# y_val_pred = y_scaler.inverse_transform(
+#     np.asarray(y_val_pred_scaled).reshape(-1, 1)
+# ).ravel()
 
-# Convert actual values back to MPG
-y_val_actual = y_scaler.inverse_transform(
-    y_val.reshape(-1, 1)
-).ravel()
+# # Convert actual values back to MPG
+# y_val_actual = y_scaler.inverse_transform(
+#     y_val.reshape(-1, 1)
+# ).ravel()
 
-train_mse = mean_squared_error(y_train_actual, y_train_pred)
-train_mae = mean_absolute_error(y_train_actual, y_train_pred)
-train_r2 = r2_score(y_train_actual, y_train_pred)
+# train_mse = mean_squared_error(y_train_actual, y_train_pred)
+# train_mae = mean_absolute_error(y_train_actual, y_train_pred)
+# train_r2 = r2_score(y_train_actual, y_train_pred)
 
-# Validation metrics
-val_mse = mean_squared_error(y_val_actual, y_val_pred)
-val_mae = mean_absolute_error(y_val_actual, y_val_pred)
-val_r2 = r2_score(y_val_actual, y_val_pred)
+# # Validation metrics
+# val_mse = mean_squared_error(y_val_actual, y_val_pred)
+# val_mae = mean_absolute_error(y_val_actual, y_val_pred)
+# val_r2 = r2_score(y_val_actual, y_val_pred)
 
-# Print results
-print("Training MSE:", train_mse)
-print("Training MAE:", train_mae)
-print("Training R²:", train_r2)
+# # Print results
+# print("Training MSE:", train_mse)
+# print("Training MAE:", train_mae)
+# print("Training R²:", train_r2)
 
-print("\nValidation MSE:", val_mse)
-print("Validation MAE:", val_mae)
-print("Validation R²:", val_r2)
+# print("\nValidation MSE:", val_mse)
+# print("Validation MAE:", val_mae)
+# print("Validation R²:", val_r2)
 
-model_results.loc[len(model_results)] = [
-    "Linear Regression",
-    train_mse,
-    val_mse,
-    train_mae,
-    val_mae,
-    train_r2,
-    val_r2
-]
+# model_results.loc[len(model_results)] = [
+#     "Linear Regression",
+#     train_mse,
+#     val_mse,
+#     train_mae,
+#     val_mae,
+#     train_r2,
+#     val_r2
+# ]
 
-print(model_results.to_string(index=False))
+# print(model_results.to_string(index=False))
 
-plt.figure(figsize=(8, 6))
+# plt.figure(figsize=(8, 6))
 
-plt.scatter(
-    y_val_actual,
-    y_val_pred,
-    alpha=0.6
-)
+# plt.scatter(
+#     y_val_actual,
+#     y_val_pred,
+#     alpha=0.6
+# )
 
-# Perfect prediction line
-plt.plot(
-    [y_val_actual.min(), y_val_actual.max()],
-    [y_val_actual.min(), y_val_actual.max()],
-    linestyle="--"
-)
+# # Perfect prediction line
+# plt.plot(
+#     [y_val_actual.min(), y_val_actual.max()],
+#     [y_val_actual.min(), y_val_actual.max()],
+#     linestyle="--"
+# )
 
-plt.xlabel("Actual MPG")
-plt.ylabel("Predicted MPG")
-plt.title("Linear Regression: Actual vs Predicted MPG")
-plt.grid(True)
-plt.show()
+# plt.xlabel("Actual MPG")
+# plt.ylabel("Predicted MPG")
+# plt.title("Linear Regression: Actual vs Predicted MPG")
+# plt.grid(True)
+# plt.show()
 
 
 # Shallow Neural Network Regressor
@@ -404,5 +404,21 @@ for i, n in enumerate(n_estimators_range):
     print("Training R²:", train_r2[i])
     print("Validation R²:", val_r2[i])
 
+    model_results.loc[len(model_results)] = [
+        f"Random Forest ({n} Trees)",
+        train_mse[i],
+        val_mse[i],
+        train_mae[i],
+        val_mae[i],
+        train_r2[i],
+        val_r2[i]
+    ]
 
+model_results
+
+#%%
+model_results.to_csv(
+    "vehicles_hyperparameter_results.csv",
+    index=False
+)
 

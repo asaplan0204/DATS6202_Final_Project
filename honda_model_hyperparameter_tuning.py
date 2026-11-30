@@ -402,4 +402,21 @@ for i, n in enumerate(n_estimators_range):
     print("Validation R²:", val_r2[i])
 
 
+    model_results.loc[len(model_results)] = [
+        f"Random Forest ({n} Trees)",
+        train_mse[i],
+        val_mse[i],
+        train_mae[i],
+        val_mae[i],
+        train_r2[i],
+        val_r2[i]
+    ]
+
+model_results
+
+#%%
+model_results.to_csv(
+    "honda_hyperparameter_results.csv",
+    index=False
+)
 

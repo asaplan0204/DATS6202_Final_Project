@@ -365,6 +365,8 @@ for n in n_estimators_range:
     train_r2.append(r2_score(y_train_actual, y_train_pred))
     val_r2.append(r2_score(y_val_actual, y_val_pred))
 
+    
+
 # Plot
 plt.figure(figsize=(10, 5))
 
@@ -403,7 +405,20 @@ for i, n in enumerate(n_estimators_range):
     print("Training R²:", train_r2[i])
     print("Validation R²:", val_r2[i])
 
+    model_results.loc[len(model_results)] = [
+        f"Random Forest ({n} Trees)",
+        train_mse[i],
+        val_mse[i],
+        train_mae[i],
+        val_mae[i],
+        train_r2[i],
+        val_r2[i]
+    ]
+
+model_results
 
 #%%
-print(model_results.to_string(index=False))
-# %%
+model_results.to_csv(
+    "dodge_hyperparameter_results.csv",
+    index=False
+)

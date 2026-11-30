@@ -77,11 +77,35 @@ y_test_actual = y_scaler.inverse_transform(
     y_test.reshape(-1, 1)
 ).ravel()
 
-# Calculate test metrics
+
+# linear regression test results
+test_mse = mean_squared_error(y_test_actual, y_test_pred)
+test_mae = mean_absolute_error(y_test_actual, y_test_pred)
+test_r2 = r2_score(y_test_actual, y_test_pred)
+
+# printing
 print("Linear Regression Final Test Results")
-print("Test MSE:", mean_squared_error(y_test_actual, y_test_pred))
-print("Test MAE:", mean_absolute_error(y_test_actual, y_test_pred))
-print("Test R²:", r2_score(y_test_actual, y_test_pred))
+print("Test MSE:", test_mse)
+print("Test MAE:", test_mae)
+print("Test R²:", test_r2)
+
+# saving to txt
+with open("dodge_test_results.txt", "w") as f:
+    f.write("Linear Regression Test Results\n")
+    f.write(f"MSE: {test_mse}\n")
+    f.write(f"MAE: {test_mae}\n")
+    f.write(f"R2: {test_r2}\n")
+
+# saving to csv
+linear_results = pd.DataFrame({
+    "Model": ["Linear Regression"],
+    "Test MSE": [test_mse],
+    "Test MAE": [test_mae],
+    "Test R2": [test_r2]
+})
+
+linear_results.to_csv("dodge_test_results.csv", index=False)
+
 
 plt.figure(figsize=(8, 6))
 
@@ -173,6 +197,26 @@ print("Test MSE:", test_mse)
 print("Test MAE:", test_mae)
 print("Test R²:", test_r2)
 
+with open("dodge_test_results.txt", "a") as f:
+    f.write("\n\nNeural Network Regression Test Results\n")
+    f.write(f"MSE: {test_mse}\n")
+    f.write(f"MAE: {test_mae}\n")
+    f.write(f"R2: {test_r2}\n")
+
+
+nn_results = pd.DataFrame({
+    "Model": ["Neural Network Regression"],
+    "Test MSE": [test_mse],
+    "Test MAE": [test_mae],
+    "Test R2": [test_r2]
+})
+
+nn_results.to_csv(
+    "dodge_test_results.csv",
+    mode="a",
+    header=False,
+    index=False
+)
 
 
 # Random Forest Regressor
@@ -201,7 +245,31 @@ y_test_pred = y_scaler.inverse_transform(
 ).ravel()
 
 # Calculate test metrics
-print("Random Forest Final Test Results")
-print("Test MSE:", mean_squared_error(y_test_actual, y_test_pred))
-print("Test MAE:", mean_absolute_error(y_test_actual, y_test_pred))
-print("Test R²:", r2_score(y_test_actual, y_test_pred))
+test_mse = mean_squared_error(y_test_actual, y_test_pred)
+test_mae = mean_absolute_error(y_test_actual, y_test_pred)
+test_r2 = r2_score(y_test_actual, y_test_pred)
+
+print("Random Forest Regression Final Test Results")
+print("Test MSE:", test_mse)
+print("Test MAE:", test_mae)
+print("Test R²:", test_r2)
+
+with open("dodge_test_results.txt", "a") as f:
+    f.write("\n\nRandom Forest Regression Test Results\n")
+    f.write(f"MSE: {test_mse}\n")
+    f.write(f"MAE: {test_mae}\n")
+    f.write(f"R2: {test_r2}\n")
+
+rf_results = pd.DataFrame({
+    "Model": ["Random Forest Regression"],
+    "Test MSE": [test_mse],
+    "Test MAE": [test_mae],
+    "Test R2": [test_r2]
+})
+
+rf_results.to_csv(
+    "dodge_test_results.csv",
+    mode="a",
+    header=False,
+    index=False
+)
