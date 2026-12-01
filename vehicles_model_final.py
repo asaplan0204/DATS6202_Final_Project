@@ -215,8 +215,6 @@ nn_results = pd.DataFrame({
 
 nn_results.to_csv(
     "vehicles_test_results.csv",
-    mode="a",
-    header=False,
     index=False
 )
 
