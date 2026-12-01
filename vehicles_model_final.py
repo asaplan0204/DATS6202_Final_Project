@@ -10,6 +10,8 @@ import matplotlib.pyplot as plt
 import statsmodels.api as sm
 from sklearn.ensemble import RandomForestRegressor
 import pandas as pd
+import joblib
+import os
 
 #%%
 # Load preprocessed arrays
@@ -271,4 +273,22 @@ rf_results.to_csv(
     mode="a",
     header=False,
     index=False
+)
+
+os.makedirs("models", exist_ok=True)
+
+# Save trained Random Forest
+joblib.dump(
+    model_rf,
+    "models/random_forest_model.pkl"
+)
+
+# Save preprocessing objects
+joblib.dump(
+    {
+        "encoder": encoder,
+        "x_scaler": x_scaler,
+        "y_scaler": y_scaler
+    },
+    "models/vehicles_preprocessing_objects.pkl"
 )
