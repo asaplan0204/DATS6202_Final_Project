@@ -1,0 +1,3 @@
+The file vehicles_preprocessed.npz which stores the preprocessed train, validation, and test splits for the all vehicles experiment is too large for github.  This file can be generated in the vehicles_preprocessing.py file.
+
+The file random_forest_model.pkl which stores the model for the streamlit application is also too large for github.  This file can be generated in the vehicles_model_final.py file.
